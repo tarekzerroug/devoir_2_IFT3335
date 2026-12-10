@@ -32,7 +32,7 @@ def init_params(layer_sizes, rng):
 
 def relu(Z):
     """Activation des couches cachées : max(0, z) pour chaque élément de Z."""
-    raise NotImplementedError("relu")
+    return np.maximum(0.0, Z)
 
 
 def softmax(Z):
@@ -43,7 +43,9 @@ def softmax(Z):
     ATTENTION : le résultat doit rester juste pour des valeurs de l'ordre de
     1000, où np.exp déborde.
     """
-    raise NotImplementedError("softmax")
+    shifted = Z - np.max(Z, axis=1, keepdims=True)
+    exponentials = np.exp(shifted)
+    return exponentials / np.sum(exponentials, axis=1, keepdims=True)
 
 
 def forward(params, X):
@@ -54,7 +56,20 @@ def forward(params, X):
           cache["A"][0] = X ;  cache["A"][i + 1] = sortie de la couche i
           cache["Z"][i] = Z de la couche i, avant activation
     """
-    raise NotImplementedError("forward")
+    activations = [X]
+    pre_activations = []
+    A = X
+
+    for layer, (W, b) in enumerate(params):
+        Z = A @ W + b
+        pre_activations.append(Z)
+        if layer == len(params) - 1:
+            A = softmax(Z)
+        else:
+            A = relu(Z)
+        activations.append(A)
+
+    return A, {"A": activations, "Z": pre_activations}
 
 
 def cross_entropy(probs, y):
@@ -65,7 +80,9 @@ def cross_entropy(probs, y):
     y : vraie classe de chaque exemple, tableau (n,) d'entiers.
     Une probabilité inférieure à 1e-12 compte comme 1e-12 (jamais de log(0)).
     """
-    raise NotImplementedError("cross_entropy")
+    true_probabilities = probs[np.arange(len(y)), y]
+    true_probabilities = np.maximum(true_probabilities, 1e-12)
+    return float(-np.mean(np.log(true_probabilities)))
 
 
 def backward(params, cache, y):
@@ -77,7 +94,23 @@ def backward(params, cache, y):
 
     Ne modifie ni cache ni params.
     """
-    raise NotImplementedError("backward")
+    n = len(y)
+    delta = cache["A"][-1].copy()
+    delta[np.arange(n), y] -= 1.0
+    delta /= n
+
+    gradients = [None] * len(params)
+    for layer in range(len(params) - 1, -1, -1):
+        W, _ = params[layer]
+        A_previous = cache["A"][layer]
+        dW = A_previous.T @ delta
+        db = np.sum(delta, axis=0)
+        gradients[layer] = (dW, db)
+
+        if layer > 0:
+            delta = (delta @ W.T) * (cache["Z"][layer - 1] > 0)
+
+    return gradients
 
 
 def train(params, X, y, lr, epochs, batch_size, rng, X_val=None, y_val=None):
@@ -92,9 +125,32 @@ def train(params, X, y, lr, epochs, batch_size, rng, X_val=None, y_val=None):
       history["train_loss"] : perte sur tout (X, y) à la fin de chaque époque
       history["val_loss"]   : idem sur (X_val, y_val) ; vide si X_val est None
     """
-    raise NotImplementedError("train")
+    # Copier les paramètres pour ne pas modifier ceux reçus en argument.
+    trained = [(W.copy(), b.copy()) for W, b in params]
+    history = {"train_loss": [], "val_loss": []}
+    n = len(y)
+
+    for _ in range(epochs):
+        order = rng.permutation(n)
+        for start in range(0, n, batch_size):
+            indices = order[start:start + batch_size]
+            _, cache = forward(trained, X[indices])
+            gradients = backward(trained, cache, y[indices])
+            trained = [
+                (W - lr * dW, b - lr * db)
+                for (W, b), (dW, db) in zip(trained, gradients)
+            ]
+
+        train_probs, _ = forward(trained, X)
+        history["train_loss"].append(cross_entropy(train_probs, y))
+        if X_val is not None:
+            val_probs, _ = forward(trained, X_val)
+            history["val_loss"].append(cross_entropy(val_probs, y_val))
+
+    return trained, history
 
 
 def predict(params, X):
     """Classe la plus probable pour chaque ligne de X. Tableau (n,) d'entiers."""
-    raise NotImplementedError("predict")
+    probabilities, _ = forward(params, X)
+    return np.argmax(probabilities, axis=1)

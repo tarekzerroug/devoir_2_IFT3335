@@ -35,7 +35,19 @@ def fit_multinomial(X, y, n_classes, alpha=1.0):
     N_cj : somme de la colonne j sur les exemples de la classe c.
     N_c  : somme de toutes les colonnes sur ces mêmes exemples.
     """
-    raise NotImplementedError("fit_multinomial")
+    n, n_features = X.shape
+    class_counts = np.bincount(y, minlength=n_classes)
+    with np.errstate(divide="ignore"):
+        log_prior = np.log(class_counts / n)
+
+    log_likelihood = np.empty((n_classes, n_features), dtype=float)
+    for c in range(n_classes):
+        feature_counts = np.sum(X[y == c], axis=0)
+        total = np.sum(feature_counts)
+        log_likelihood[c] = np.log(
+            (feature_counts + alpha) / (total + alpha * n_features)
+        )
+    return log_prior, log_likelihood
 
 
 def joint_log_likelihood_multinomial(X, log_prior, log_likelihood):
@@ -43,7 +55,7 @@ def joint_log_likelihood_multinomial(X, log_prior, log_likelihood):
 
       jll[i, c] = log_prior[c] + somme_j X[i, j] * log_likelihood[c, j]
     """
-    raise NotImplementedError("joint_log_likelihood_multinomial")
+    return X @ log_likelihood.T + log_prior
 
 
 # ---------------------------------------------------------------------------
@@ -66,7 +78,19 @@ def fit_gaussian(X, y, n_classes, var_smoothing=1e-9):
 
       epsilon = var_smoothing * (plus grande variance d'une colonne de X)
     """
-    raise NotImplementedError("fit_gaussian")
+    n, n_features = X.shape
+    class_counts = np.bincount(y, minlength=n_classes)
+    with np.errstate(divide="ignore"):
+        log_prior = np.log(class_counts / n)
+
+    mean = np.empty((n_classes, n_features), dtype=float)
+    var = np.empty((n_classes, n_features), dtype=float)
+    epsilon = var_smoothing * np.max(np.var(X, axis=0))
+    for c in range(n_classes):
+        X_c = X[y == c]
+        mean[c] = np.mean(X_c, axis=0)
+        var[c] = np.var(X_c, axis=0) + epsilon
+    return log_prior, mean, var
 
 
 def joint_log_likelihood_gaussian(X, log_prior, mean, var):
@@ -76,7 +100,12 @@ def joint_log_likelihood_gaussian(X, log_prior, mean, var):
 
       log N(x ; m, v) = -0.5 * ( log(2 * pi * v) + (x - m)**2 / v )
     """
-    raise NotImplementedError("joint_log_likelihood_gaussian")
+    differences = X[:, None, :] - mean[None, :, :]
+    log_density = -0.5 * (
+        np.log(2.0 * np.pi * var)[None, :, :]
+        + differences ** 2 / var[None, :, :]
+    )
+    return log_prior + np.sum(log_density, axis=2)
 
 
 # ---------------------------------------------------------------------------
@@ -85,7 +114,7 @@ def joint_log_likelihood_gaussian(X, log_prior, mean, var):
 
 def predict(jll):
     """Classe de score maximal pour chaque exemple. Tableau (n,) d'entiers."""
-    raise NotImplementedError("predict")
+    return np.argmax(jll, axis=1)
 
 
 def predict_proba(jll):
@@ -96,4 +125,6 @@ def predict_proba(jll):
     ATTENTION : le résultat doit rester juste pour des scores de l'ordre de
     -2000, où np.exp vaut 0.0.
     """
-    raise NotImplementedError("predict_proba")
+    shifted = jll - np.max(jll, axis=1, keepdims=True)
+    exponentials = np.exp(shifted)
+    return exponentials / np.sum(exponentials, axis=1, keepdims=True)

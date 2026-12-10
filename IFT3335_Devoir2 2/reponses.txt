@@ -7,7 +7,8 @@
 ============================================================================
 
 Prénom, Nom et Matricule de chaque membre de l'équipe :
-
+Udeme-Obong Itoro Samuel, 20294883
+Tarek Zerroug, 20293977
 
 
 ============================================================================
@@ -22,27 +23,52 @@ Prénom, Nom et Matricule de chaque membre de l'équipe :
 Question 1.1 (5 points) - Scénario S1 : filtre de pourriels SMS
 
 Modèle retenu :
+Naive Bayes multinomial
 
 Justification et limite :
-
+Chaque SMS est représenté par des comptes de mots : cette représentation
+correspond directement au modèle multinomial. De plus, il n'y a que 300
+messages d'entraînement pour 800 attributs, et les vecteurs sont très creux.
+Naive Bayes estime peu de paramètres par mot et par classe; il peut donc bien
+fonctionner avec peu d'exemples et son apprentissage est rapide, ce qui facilite
+le réentraînement sur un téléphone. Sa principale limite est l'hypothèse
+d'indépendance conditionnelle des mots. Il ignore aussi leur ordre; il ne peut
+donc pas représenter les expressions ou le contexte d'une phrase.
 
 
 ----------------------------------------------------------------------------
 Question 1.2 (5 points) - Scénario S2 : demandes d'admission en garderie
 
 Modèle retenu :
+Arbre de décision
 
 Justification et limite :
-
+Les attributs sont catégoriels et déjà représentés par 27 indicateurs binaires,
+ce qui se prête à des coupures simples de la forme attribut <= 0,5. Surtout, le
+client doit expliquer chaque décision à une famille : le chemin de la racine à
+une feuille fournit une suite lisible de conditions sur le dossier. L'arbre peut
+aussi représenter les interactions entre attributs, puisque les conditions des
+niveaux suivants dépendent des précédentes. Une limite est qu'un arbre profond
+peut surapprendre et devenir moins facile à expliquer. La classe very_recom est
+également rare, donc certaines feuilles peuvent contenir peu de ses exemples.
 
 
 ----------------------------------------------------------------------------
 Question 1.3 (5 points) - Scénario S3 : contrôle de qualité par capteurs
 
 Modèle retenu :
+Perceptron multicouche (MLP)
 
 Justification et limite :
-
+Les classes sont séparées par une frontière courbe qui dépend de combinaisons de
+plusieurs capteurs. Les couches cachées et les activations ReLU d'un MLP peuvent
+composer des transformations non linéaires et apprendre ces interactions. Les
+six mesures sont fortement corrélées et aucun capteur ne suffit seul; le réseau
+utilise simultanément tous les attributs plutôt que de supposer leur
+indépendance. En revanche, le MLP est moins interprétable qu'un arbre et son
+apprentissage dépend de ses hyperparamètres et de son initialisation. Il peut
+aussi surapprendre si sa capacité est trop grande par rapport aux 1 800 exemples
+d'entraînement.
 
 
 ============================================================================
@@ -55,20 +81,38 @@ Justification et limite :
 Question 3.1 (7 points) - Scénario S1
 
 (a) Résultats - exactitude en entraînement, en validation et en test :
+Entraînement : 0,9900; validation : 0,9780; test : 0,9709.
 
 (b) Ce que le modèle a appris (3 points) :
+Les mots « me », « my », « i », « but » et « how » favorisent surtout la
+classe ham. Les mots « tone », « 16 », « nokia », « urgent », « prize »,
+« claim », « 150p » et « www » favorisent spam. Ces mots sont plausibles : les
+premiers appartiennent à des échanges personnels, tandis que les seconds sont
+liés à des offres, des prix ou des demandes urgentes. Le modèle distingue donc
+les classes à partir de leurs fréquences de mots caractéristiques.
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
+Spam : son exactitude est de 0,8223, contre 0,9942 pour ham.
 
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
+Ni l'un ni l'autre de façon marquée. L'entraînement est supérieur au test de
+1,91 point, mais les trois exactitudes restent élevées.
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
+L'indépendance conditionnelle des mots et la perte de leur ordre empêchent de
+comprendre le contexte. De plus, les quelque 40 spams d'entraînement couvrent
+mal toutes les formulations possibles, ce qui nuit surtout à cette classe.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
+Oui. Malgré seulement 300 exemples et 800 attributs, le modèle atteint 0,9780
+en validation et 0,9709 en test.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
+Un MLP aurait probablement moins bien convenu : avec 800 entrées et seulement
+300 exemples, ses nombreux paramètres risqueraient davantage de surapprendre,
+et son réentraînement sur téléphone serait plus coûteux.
 
 
 
@@ -76,20 +120,41 @@ Question 3.1 (7 points) - Scénario S1
 Question 3.2 (7 points) - Scénario S2
 
 (a) Résultats - exactitude en entraînement, en validation et en test :
+Entraînement : 0,9951; validation : 0,9849; test : 0,9911.
 
 (b) Ce que le modèle a appris (3 points) :
+La première question est : « la santé est-elle not_recom? ». Si oui, l'arbre
+prédit directement not_recom. Sinon, il demande si la garde actuelle
+(has_nurs) vaut very_crit, puis, dans le cas contraire, si elle vaut critical.
+Ces questions sont plausibles : la santé et la qualité de la garde actuelle
+peuvent fortement modifier la priorité. L'arbre contient 365 nœuds, 183
+feuilles et atteint la profondeur maximale 12. Il est donc très précis et ses
+décisions restent traduisibles en conditions, mais l'arbre complet est assez
+grand.
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
+Very_recom, avec une exactitude de 0,9706. C'est aussi la classe la plus rare :
+elle ne compte que 68 exemples dans le test.
 
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
+Ni l'un ni l'autre. L'écart entre entraînement et test n'est que de 0,40 point,
+et les deux exactitudes dépassent 0,99.
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
+Les coupures sont choisies gloutonnement et la profondeur est limitée à 12.
+Certaines interactions rares peuvent donc ne pas être représentées, surtout
+pour very_recom, qui fournit peu d'exemples dans chaque branche.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
+Oui. L'arbre obtient 0,9911 en test et une exactitude d'au moins 0,9706 dans
+chaque classe, tout en fournissant un chemin de décision explicable.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
+Un MLP aurait moins bien répondu au besoin du client : même s'il peut apprendre
+les interactions entre attributs, ses décisions ne se traduisent pas facilement
+en quelques conditions justifiables devant une famille ou un comité d'appel.
 
 
 
@@ -97,20 +162,41 @@ Question 3.2 (7 points) - Scénario S2
 Question 3.3 (7 points) - Scénario S3
 
 (a) Résultats - exactitude en entraînement, en validation et en test :
+Entraînement : 0,9794; validation : 0,9633; test : 0,9617.
 
 (b) Ce que le modèle a appris (3 points) :
+Les pertes d'entraînement et de validation diminuent fortement durant environ
+les 60 premières époques, puis continuent plus lentement et se stabilisent avec
+quelques pics dus aux mini-lots. À la fin, elles valent respectivement 0,0596 et
+0,0974. Le réseau a donc pratiquement fini d'apprendre. La validation reste un
+peu au-dessus de l'entraînement, mais les courbes suivent la même tendance; le
+MLP généralise donc raisonnablement bien.
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
+Defaut_A, dont l'exactitude est de 0,9476, contre 0,9559 pour defaut_B et 0,9805
+pour conforme.
 
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
+Ni l'un ni l'autre de façon marquée. L'entraînement dépasse le test de 1,77
+point et la perte de validation est légèrement plus élevée, ce qui indique tout
+au plus un léger début de surapprentissage.
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
+Le MLP approxime la frontière courbe avec des régions produites par les ReLU.
+Avec un nombre fini de neurones et d'exemples, les pièces proches des frontières
+ou les combinaisons de capteurs rares restent difficiles à distinguer.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
+Oui. Le MLP atteint 0,9633 en validation et 0,9617 en test, avec des résultats
+équilibrés entre les trois classes.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
+Un arbre aurait moins bien convenu à une frontière courbe fondée sur plusieurs
+capteurs corrélés. Il lui faudrait de nombreuses coupures alignées sur un seul
+attribut à la fois, ce qui produirait un arbre volumineux et une approximation
+moins naturelle des interactions.
 
 
 

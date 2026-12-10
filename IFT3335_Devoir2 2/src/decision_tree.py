@@ -37,7 +37,12 @@ def entropy(y, n_classes):
 
     Une classe absente ne contribue pas ; l'entropie d'un tableau vide vaut 0.0.
     """
-    raise NotImplementedError("entropy")
+    if len(y) == 0:
+        return 0.0
+
+    counts = np.bincount(y, minlength=n_classes)
+    probabilities = counts[counts > 0] / len(y)
+    return float(-np.sum(probabilities * np.log2(probabilities)))
 
 
 def information_gain(y, mask, n_classes):
@@ -50,7 +55,15 @@ def information_gain(y, mask, n_classes):
 
     Si un des deux côtés est vide, le gain vaut 0.0.
     """
-    raise NotImplementedError("information_gain")
+    n_left = int(np.sum(mask))
+    n = len(y)
+    n_right = n - n_left
+    if n_left == 0 or n_right == 0:
+        return 0.0
+
+    remainder = (n_left / n) * entropy(y[mask], n_classes)
+    remainder += (n_right / n) * entropy(y[~mask], n_classes)
+    return float(entropy(y, n_classes) - remainder)
 
 
 def best_split(X, y, n_classes):
@@ -61,7 +74,22 @@ def best_split(X, y, n_classes):
     À gain égal (à 1e-12 près), la première dans l'ordre des colonnes puis des
     seuils. Si aucun gain ne dépasse 1e-12 : (None, None, 0.0).
     """
-    raise NotImplementedError("best_split")
+    best_feature = None
+    best_threshold = None
+    best_gain = 0.0
+
+    for feature in range(X.shape[1]):
+        for threshold in candidate_thresholds(X[:, feature]):
+            mask = X[:, feature] <= threshold
+            gain = information_gain(y, mask, n_classes)
+            # On co nserve la première coupure rencontrée.
+            if gain > best_gain + 1e-12:
+                best_feature = feature
+                best_threshold = float(threshold)
+               
+                best_gain = float(gain)
+
+    return best_feature, best_threshold, best_gain
 
 
 def build_tree(X, y, n_classes, max_depth, min_samples_split=2, depth=0):
@@ -78,10 +106,47 @@ def build_tree(X, y, n_classes, max_depth, min_samples_split=2, depth=0):
     "label" d'une feuille : la classe majoritaire (à égalité, le plus petit
     numéro). Sinon, "left" reçoit les exemples où X[:, feature] <= threshold.
     """
-    raise NotImplementedError("build_tree")
+   
+    counts = np.bincount(y, minlength=n_classes)
+    label = int(np.argmax(counts))
+
+    def leaf():
+        return {"leaf": True, "label": label, "counts": counts}
+
+    if (depth >= max_depth or len(y) < min_samples_split
+            or np.count_nonzero(counts) <= 1):
+        return leaf()
+
+    feature, threshold, gain = best_split(X, y, n_classes)
+    if feature is None or gain <= 1e-12:
+        return leaf()
+
+    mask = X[:, feature] <= threshold
+    
+    return {
+        "leaf": False,
+        "feature": feature,
+        "threshold": threshold,
+          
+          "counts": counts,
+        "left": build_tree(X[mask], y[mask], n_classes, max_depth,
+                           min_samples_split, depth + 1),
+        "right": build_tree(X[~mask], y[~mask], n_classes, max_depth,
+                            min_samples_split, depth + 1),
+    }
 
 
 def predict(tree, X):
     """Classe prédite pour chaque ligne de X : le "label" de la feuille
     atteinte. Renvoie un tableau (n,) d'entiers."""
-    raise NotImplementedError("predict")
+    predictions = np.empty(len(X), dtype=int)
+    for i, row in enumerate(X):
+        node = tree
+     
+        while not node["leaf"]:
+            if row[node["feature"]] <= node["threshold"]:
+                node = node["left"]
+            else:
+                node = node["right"]
+        predictions[i] = node["label"]
+    return predictions

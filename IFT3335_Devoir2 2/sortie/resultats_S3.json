@@ -1,0 +1,26 @@
+{
+  "scenario": "S3",
+  "modele": "mlp",
+  "hyperparametres": {
+    "hidden": [
+      64,
+      64
+    ],
+    "lr": 0.03,
+    "epochs": 300,
+    "batch_size": 32,
+    "seed": 0
+  },
+  "exactitude_train": 0.9794,
+  "exactitude_val": 0.9633,
+  "exactitude_test": 0.9617,
+  "exactitude_par_classe_test": [
+    0.9805,
+    0.9476,
+    0.9559
+  ],
+  "perte_finale": {
+    "train": 0.0596,
+    "val": 0.0974
+  }
+}

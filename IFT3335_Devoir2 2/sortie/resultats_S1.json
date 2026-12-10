@@ -1,0 +1,14 @@
+{
+  "scenario": "S1",
+  "modele": "naive_bayes",
+  "hyperparametres": {
+    "alpha": 1.0
+  },
+  "exactitude_train": 0.99,
+  "exactitude_val": 0.978,
+  "exactitude_test": 0.9709,
+  "exactitude_par_classe_test": [
+    0.9942,
+    0.8223
+  ]
+}

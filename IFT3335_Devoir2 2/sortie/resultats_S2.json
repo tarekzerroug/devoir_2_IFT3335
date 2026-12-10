@@ -1,0 +1,22 @@
+{
+  "scenario": "S2",
+  "modele": "decision_tree",
+  "hyperparametres": {
+    "max_depth": 12,
+    "min_samples_split": 2
+  },
+  "exactitude_train": 0.9951,
+  "exactitude_val": 0.9849,
+  "exactitude_test": 0.9911,
+  "exactitude_par_classe_test": [
+    1.0,
+    0.9829,
+    0.9914,
+    0.9706
+  ],
+  "arbre": {
+    "noeuds": 365,
+    "feuilles": 183,
+    "profondeur": 12
+  }
+}
