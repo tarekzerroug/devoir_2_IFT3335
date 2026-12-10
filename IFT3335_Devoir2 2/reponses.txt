@@ -1,0 +1,116 @@
+============================================================================
+ IFT3335 - Devoir 2 : réponses écrites (Parties 1 et 3 - 36 points)
+ Répondez sous chaque question, dans l'espace réservé.
+ Ne supprimez pas les titres des questions : ils servent à la correction.
+ Ce fichier est à remettre avec decision_tree.py, naive_bayes.py, mlp.py
+ et choix.py.
+============================================================================
+
+Prénom, Nom et Matricule de chaque membre de l'équipe :
+
+
+
+============================================================================
+ PARTIE 1 - Choix et justification (15 points)
+ À remplir AVANT de coder. 150 mots au maximum par scénario.
+ Pour chaque scénario : (1) le modèle retenu, (2) deux propriétés des
+ données ou exigences du client qui le justifient, reliées au
+ fonctionnement du modèle, (3) une limite ou un risque de ce choix.
+============================================================================
+
+----------------------------------------------------------------------------
+Question 1.1 (5 points) - Scénario S1 : filtre de pourriels SMS
+
+Modèle retenu :
+
+Justification et limite :
+
+
+
+----------------------------------------------------------------------------
+Question 1.2 (5 points) - Scénario S2 : demandes d'admission en garderie
+
+Modèle retenu :
+
+Justification et limite :
+
+
+
+----------------------------------------------------------------------------
+Question 1.3 (5 points) - Scénario S3 : contrôle de qualité par capteurs
+
+Modèle retenu :
+
+Justification et limite :
+
+
+
+============================================================================
+ PARTIE 3 - Analyse et interprétation (21 points)
+ À partir de ce qu'affiche  python src/main.py S1  (puis S2, S3).
+ 250 mots au maximum par question.
+============================================================================
+
+----------------------------------------------------------------------------
+Question 3.1 (7 points) - Scénario S1
+
+(a) Résultats - exactitude en entraînement, en validation et en test :
+
+(b) Ce que le modèle a appris (3 points) :
+
+(c) Erreurs (2 points)
+    - Classe sur laquelle le modèle se trompe le plus :
+
+    - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
+
+    - Hypothèse ou limite du modèle qui explique ces erreurs :
+
+(d) Retour sur votre choix (2 points)
+    - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
+
+    - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
+
+
+
+----------------------------------------------------------------------------
+Question 3.2 (7 points) - Scénario S2
+
+(a) Résultats - exactitude en entraînement, en validation et en test :
+
+(b) Ce que le modèle a appris (3 points) :
+
+(c) Erreurs (2 points)
+    - Classe sur laquelle le modèle se trompe le plus :
+
+    - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
+
+    - Hypothèse ou limite du modèle qui explique ces erreurs :
+
+(d) Retour sur votre choix (2 points)
+    - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
+
+    - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
+
+
+
+----------------------------------------------------------------------------
+Question 3.3 (7 points) - Scénario S3
+
+(a) Résultats - exactitude en entraînement, en validation et en test :
+
+(b) Ce que le modèle a appris (3 points) :
+
+(c) Erreurs (2 points)
+    - Classe sur laquelle le modèle se trompe le plus :
+
+    - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
+
+    - Hypothèse ou limite du modèle qui explique ces erreurs :
+
+(d) Retour sur votre choix (2 points)
+    - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
+
+    - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
+
+
+

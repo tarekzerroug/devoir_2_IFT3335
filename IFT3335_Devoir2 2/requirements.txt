@@ -1,0 +1,7 @@
+# Dépendances du devoir 2 — installation :
+#   python -m venv .venv
+#   .venv\Scripts\activate      (Windows)   |   source .venv/bin/activate  (macOS/Linux)
+#   pip install -r requirements.txt
+
+numpy>=1.24            # tout le calcul : c'est la seule bibliothèque permise dans vos fichiers
+matplotlib>=3.7        # figures de main.py (courbes, frontière de décision)
